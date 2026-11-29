@@ -9,22 +9,28 @@ import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 import "react-toastify/dist/ReactToastify.css";
 import App from "./App.tsx";
+import { installChunkLoadRecovery } from "./chunkLoadRecovery.ts";
+import ApplicationErrorBoundary from "./components/ApplicationErrorBoundary.tsx";
 import LoadingLazy from "./components/Loading/LoadingLazy.tsx";
 import "./index.css";
 import { LayoutProvider } from "./layout/context/layoutcontext.tsx";
 import { store } from "./store/store.ts";
 import "./style/layout/layout.scss";
 
+installChunkLoadRecovery();
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-    <PrimeReactProvider>
-      <LayoutProvider>
-        <BrowserRouter>
-          <Suspense fallback={<LoadingLazy />}>
-            <App />
-          </Suspense>
-        </BrowserRouter>
-      </LayoutProvider>
-    </PrimeReactProvider>
-  </Provider>
+  <ApplicationErrorBoundary>
+    <Provider store={store}>
+      <PrimeReactProvider>
+        <LayoutProvider>
+          <BrowserRouter>
+            <Suspense fallback={<LoadingLazy />}>
+              <App />
+            </Suspense>
+          </BrowserRouter>
+        </LayoutProvider>
+      </PrimeReactProvider>
+    </Provider>
+  </ApplicationErrorBoundary>
 );
