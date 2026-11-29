@@ -1,6 +1,6 @@
 # CLAUDE.md – Task Manager v1 frontend (task-manager-v1-frontend)
 
-Cập nhật lần cuối: 2026-11-23 (D49 (c) của VTK IAM xong trong working tree, chưa commit: trang `/privacy` sửa dòng nhật ký máy chủ (chỉ ghi mẫu đường dẫn, nhật ký ứng dụng không ghi IP, nginx có ghi IP) và thêm mục giữ nhật ký tối đa 14 ngày, phiên bản `2026-11-22` giữ nguyên vì chưa triển khai; trước đó: ADR-020 của VTK IAM: trang công khai `/privacy` nằm ngoài `AuthenticationGate` nên đọc được cả khi API ngừng, liên kết ở chân trang, menu tài khoản và trang đăng nhập, nút "Read the notice" ở `/auth/access?reason=access_denied`, thêm test; chưa commit).
+Cập nhật lần cuối: 2026-11-29 (D57 (a) của VTK IAM: hết trang trắng khi tải chậm hoặc khi một chunk lỗi; commit `eaf905d`, `f998c16`, chưa triển khai). Trước đó 2026-11-23 (D49 (c) của VTK IAM xong trong working tree, chưa commit: trang `/privacy` sửa dòng nhật ký máy chủ (chỉ ghi mẫu đường dẫn, nhật ký ứng dụng không ghi IP, nginx có ghi IP) và thêm mục giữ nhật ký tối đa 14 ngày, phiên bản `2026-11-22` giữ nguyên vì chưa triển khai; trước đó: ADR-020 của VTK IAM: trang công khai `/privacy` nằm ngoài `AuthenticationGate` nên đọc được cả khi API ngừng, liên kết ở chân trang, menu tài khoản và trang đăng nhập, nút "Read the notice" ở `/auth/access?reason=access_denied`, thêm test; chưa commit).
 
 ## 1. Quy tắc
 
@@ -15,10 +15,11 @@ Cập nhật lần cuối: 2026-11-23 (D49 (c) của VTK IAM xong trong working 
 
 Giao diện Task Manager v1 (`https://taskmanagerv1.vantuankhanh.com`): người dùng, dự án, công việc, bảng điều khiển. Đăng nhập qua backend và VTK IAM (cookie httpOnly, trình duyệt không giữ token); mô tả ở `README.md`.
 
-Lệnh: `pnpm test` (vitest, hiện 41 test), `npx tsc --noEmit`, `pnpm build`, `pnpm lint` (hiện còn 6 lỗi cũ ở file không liên quan: `layoutcontext.tsx`, `menucontext.tsx`, `TaskChart.tsx`, `UserChart.tsx`, `UserRoleDashboardChart.tsx`, `AdminSection.tsx`).
+Lệnh: `pnpm test` (vitest, hiện 55 test), `npx tsc --noEmit`, `pnpm build`, `pnpm lint` (hiện còn 6 lỗi cũ ở file không liên quan: `layoutcontext.tsx`, `menucontext.tsx`, `TaskChart.tsx`, `UserChart.tsx`, `UserRoleDashboardChart.tsx`, `AdminSection.tsx`).
 
 ## 3. Tiến độ
 
 - Xong: đăng nhập chỉ qua VTK IAM (2026-10-16), trang `/auth/access`.
 - Đang làm (2026-11-22, chưa commit): ADR-020 của VTK IAM, phần ứng dụng: trang `/privacy` (tiếng Việt, `?lang=en` cho tiếng Anh, phiên bản `2026-11-22`), liên kết ở chân trang, menu tài khoản và trang đăng nhập, "Read the notice" khi `access_denied`.
+- Đang làm (2026-11-29, commit `eaf905d`, `f998c16`, chưa triển khai): D57 (a) của VTK IAM: chữ "Loading..." tĩnh trong `index.html`; plugin trong `vite.config.ts` chuyển thẻ CSS xuống cuối `<body>` để chữ đó hiện ngay; `ApplicationErrorBoundary` bọc cả ứng dụng; `chunkLoadRecovery.ts` tải lại trang đúng một lần khi `vite:preloadError`, không ghi gì vào localStorage, sessionStorage hay cookie (thông báo `/privacy` hứa vậy).
 - Sau khi triển khai: chủ dự án đặt URL và phiên bản `2026-11-22` cho `taskmanager-v1` ở console IAM.
