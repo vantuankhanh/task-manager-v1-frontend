@@ -9,7 +9,10 @@
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <!-- Shown until React replaces it, so a slow first load is not a white page (D57 of the VTK IAM follow-up plan). -->
+    <p role="status" style="font-family: sans-serif; text-align: center; margin-top: 40vh">Loading...</p>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 
