@@ -7,6 +7,8 @@ import {
   ICurrentUser,
 } from "./authenticationTypes";
 import { browserNavigation } from "./browserNavigation";
+import { forgetPutOffAnswers } from "./putOffAnswers";
+import { runWithSessionLock } from "./sessionLock";
 import {
   addSignInAttemptMarker,
   removeSignInAttemptMarker,
@@ -141,11 +143,12 @@ export const createIamAuthenticationProvider = ({
   /** One refresh in flight: concurrent 401 answers wait for the same promise. */
   const refreshSessionOnce = () => {
     if (!sessionRefreshInFlight) {
-      sessionRefreshInFlight = axios
-        .post(authenticationEndpoints.iamRefresh(), undefined, {
+      sessionRefreshInFlight = runWithSessionLock(() =>
+        axios.post(authenticationEndpoints.iamRefresh(), undefined, {
           withCredentials: true,
           timeout: requestTimeoutInMilliseconds,
         })
+      )
         .then(
           (): SessionRefreshOutcome => "refreshed",
           (refreshError): SessionRefreshOutcome => {
@@ -160,6 +163,9 @@ export const createIamAuthenticationProvider = ({
         .then((sessionRefreshOutcome) => {
           lastSessionRefreshOutcome = sessionRefreshOutcome;
           sessionRefreshInFlight = null;
+          if (sessionRefreshOutcome === "signedOut") {
+            forgetPutOffAnswers();
+          }
           if (sessionRefreshOutcome === "unavailable") {
             toast.error(
               "The sign-in service is temporarily unavailable. Please try again in a moment.",
@@ -177,14 +183,14 @@ export const createIamAuthenticationProvider = ({
 
   /** POST /api/auth/logout: the backend revokes the session and says where the IAM sign-out is. */
   const endSessionAndGoToRedirectUrl = async () => {
-    const response = await axios.post(
-      authenticationEndpoints.iamSignOut(),
-      undefined,
-      {
+    // Under the session lock, so a refresh under way cannot set new cookies
+    // after the sign-out cleared them.
+    const response = await runWithSessionLock(() =>
+      axios.post(authenticationEndpoints.iamSignOut(), undefined, {
         withCredentials: true,
         timeout: requestTimeoutInMilliseconds,
         headers: { Accept: "application/json" },
-      }
+      })
     );
     const redirectUrl = response.data?.redirectUrl;
     if (!isHttpUrl(redirectUrl)) {

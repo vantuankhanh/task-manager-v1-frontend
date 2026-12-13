@@ -7,6 +7,7 @@ import {
 } from "./authenticationTypes";
 import { browserNavigation } from "./browserNavigation";
 import { createIamAuthenticationProvider } from "./iamAuthenticationProvider";
+import { forgetPutOffAnswers } from "./putOffAnswers";
 
 /**
  * The authentication module. VTK IAM signs people in, through the backend;
@@ -101,11 +102,14 @@ export const authentication = {
   },
 
   signOut: async () => {
+    // What this person put off must not silence the next one in this tab.
+    forgetPutOffAnswers();
     await activeProvider?.signOut();
   },
 
   /** After a refused sign-in: lets the person choose another account. */
   signInWithAnotherAccount: async () => {
+    forgetPutOffAnswers();
     await activeProvider?.signInWithAnotherAccount();
   },
 };
