@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { execFileSync } from "node:child_process";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
@@ -25,9 +26,39 @@ const moveStylesheetsToEndOfBody = (): Plugin => ({
   },
 });
 
+const readCurrentCommit = () => {
+  try {
+    return execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    return "unknown";
+  }
+};
+
+// The build time tells apart two builds of one commit.
+const applicationBuild = `${readCurrentCommit()}-${new Date().toISOString()}`;
+
+/**
+ * An open tab compares version.json with the value built into its code and
+ * offers a reload when they differ (ADR-021 section 4 of VTK IAM).
+ */
+const writeVersionFile = (): Plugin => ({
+  name: "write-version-file",
+  apply: "build",
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "version.json",
+      source: `${JSON.stringify({ build: applicationBuild })}\n`,
+    });
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), moveStylesheetsToEndOfBody()],
+  plugins: [react(), moveStylesheetsToEndOfBody(), writeVersionFile()],
+  define: { __APP_BUILD__: JSON.stringify(applicationBuild) },
   optimizeDeps: {
     exclude: ["js-big-decimal"],
   },

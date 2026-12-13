@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** "<commit>-<build time>", also written to version.json (vite.config.ts). */
+declare const __APP_BUILD__: string;
+
 interface ImportMetaEnv {
   readonly VITE_BASE_URL: string;
 
