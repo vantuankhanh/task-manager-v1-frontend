@@ -2,13 +2,7 @@ import { act, lazy, ReactNode, Suspense } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { browserNavigation } from "../auth/browserNavigation";
-import { isRecoveringFromChunkLoadError } from "../chunkLoadRecovery";
 import ApplicationErrorBoundary from "./ApplicationErrorBoundary";
-
-// The reload flag of the real module is module state, so the test sets it directly.
-vi.mock("../chunkLoadRecovery", () => ({
-  isRecoveringFromChunkLoadError: vi.fn(() => false),
-}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -25,7 +19,6 @@ beforeEach(() => {
   ).IS_REACT_ACT_ENVIRONMENT = true;
   // React logs every error that reaches a boundary, which would only add noise.
   vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.mocked(isRecoveringFromChunkLoadError).mockReturnValue(false);
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -94,15 +87,5 @@ describe("ApplicationErrorBoundary", () => {
     expect(container.textContent).not.toContain(
       "Failed to fetch dynamically imported module"
     );
-  });
-
-  it("shows the loading screen instead of the alert while an automatic reload is under way", async () => {
-    vi.mocked(isRecoveringFromChunkLoadError).mockReturnValue(true);
-
-    await renderInBoundary(<BrokenPage />);
-
-    expect(container.textContent).toContain("Loading...");
-    expect(container.querySelector('[role="alert"]')).toBeNull();
-    expect(container.textContent).not.toContain("Something went wrong");
   });
 });

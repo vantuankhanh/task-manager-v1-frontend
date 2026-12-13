@@ -1,8 +1,6 @@
 import { Button } from "primereact/button";
 import { Component, ReactNode } from "react";
 import { browserNavigation } from "../auth/browserNavigation";
-import { isRecoveringFromChunkLoadError } from "../chunkLoadRecovery";
-import LoadingLazy from "./Loading/LoadingLazy";
 
 interface IApplicationErrorBoundaryProps {
   children: ReactNode;
@@ -30,10 +28,6 @@ class ApplicationErrorBoundary extends Component<
   render() {
     if (!this.state.hasError) {
       return this.props.children;
-    }
-
-    if (isRecoveringFromChunkLoadError()) {
-      return <LoadingLazy />;
     }
 
     return (

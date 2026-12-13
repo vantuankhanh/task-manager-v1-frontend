@@ -14,5 +14,7 @@ export const authenticationEndpoints = {
     )}&prompt=login`,
   iamRefresh: () => `${apiBaseUrl()}/auth/refresh`,
   iamSignOut: () => `${apiBaseUrl()}/auth/logout`,
+  iamNotices: () => `${apiBaseUrl()}/auth/notices`,
+  iamNoticeAcceptances: () => `${apiBaseUrl()}/auth/notices/acceptances`,
   iamCurrentUser: () => `${apiBaseUrl()}/me`,
 };
