@@ -90,8 +90,8 @@ describe("/privacy", () => {
     expect(container.querySelector("h1")?.textContent).toBe(
       "Thông báo xử lý dữ liệu cá nhân của Task Manager"
     );
-    expect(privacyNoticeVersion).toBe("2026-11-22");
-    expect(container.textContent).toContain("Phiên bản 2026-11-22");
+    expect(privacyNoticeVersion).toBe("2026-12-14");
+    expect(container.textContent).toContain("Phiên bản 2026-12-14");
     expect(summaryLabels()).toEqual([
       "Dữ liệu",
       "Mục đích",
@@ -108,7 +108,7 @@ describe("/privacy", () => {
     expect(container.querySelector("h1")?.textContent).toBe(
       "Personal data notice of Task Manager"
     );
-    expect(container.textContent).toContain("Version 2026-11-22");
+    expect(container.textContent).toContain("Version 2026-12-14");
     expect(summaryLabels()).toEqual([
       "Data",
       "Purpose",

@@ -6,7 +6,7 @@
  * the same version for "taskmanager-v1" in the VTK IAM console: from then on
  * every user is asked to accept the new text.
  */
-export const privacyNoticeVersion = "2026-11-22";
+export const privacyNoticeVersion = "2026-12-14";
 
 /** Public page, registered at VTK IAM as the notice URL of the application. */
 export const privacyNoticePath = "/privacy";

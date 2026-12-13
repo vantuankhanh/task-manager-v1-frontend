@@ -111,7 +111,7 @@ const vietnameseText: IPrivacyNoticeText = {
       heading: "4. Ai xem và nhận dữ liệu",
       items: [
         "Quản trị viên của Task Manager (người có vai trò quản trị viên ở VTK IAM): xem họ tên, email của mọi người dùng và mọi dự án, công việc; tạo, sửa và xóa dự án, công việc. Người dùng thường chỉ xem tài khoản của mình, các công việc giao cho mình và các dự án có các công việc đó.",
-        "VTK IAM: cho bạn đăng nhập và gửi cho ứng dụng mã tài khoản, email, họ tên và vai trò của bạn. Ứng dụng không gửi dữ liệu công việc hay dự án cho VTK IAM.",
+        "VTK IAM: cho bạn đăng nhập và gửi cho ứng dụng mã tài khoản, email, họ tên và vai trò của bạn. Ứng dụng không gửi dữ liệu công việc hay dự án cho VTK IAM. Mỗi lần bạn mở ứng dụng hoặc quay lại thẻ, ứng dụng cũng gửi token đăng nhập của bạn tới VTK IAM để hỏi các phiên bản thông báo bạn đã đồng ý; khi bạn bấm \"Got it\", VTK IAM ghi lại sự đồng ý đó.",
         "Cloudflare, Inc. (Hoa Kỳ): mọi truy cập tới ứng dụng đi qua Cloudflare để chống tấn công, nên Cloudflare thấy địa chỉ IP, trình duyệt và nội dung các yêu cầu của bạn. Bản sao lưu đã mã hóa của cơ sở dữ liệu lưu trên Cloudflare R2, vị trí lưu do Cloudflare chọn.",
         "Nhà cung cấp máy chủ thuê tại Việt Nam: ứng dụng và cơ sở dữ liệu chạy trên cùng máy chủ với VTK IAM.",
       ],
@@ -136,7 +136,7 @@ const vietnameseText: IPrivacyNoticeText = {
       id: "privacy-cookies",
       heading: "6. Cookie",
       paragraphs: [
-        "Ứng dụng chỉ dùng cookie cần cho việc đăng nhập, đặt trên tên miền API và không đọc được bằng script: token truy cập, token làm mới, token định danh, và một cookie tạm trong lúc đăng nhập (10 phút). Trang web không ghi gì vào localStorage, sessionStorage hay cookie, và không có cookie quảng cáo hay đo lường.",
+        "Ứng dụng chỉ dùng cookie cần cho việc đăng nhập, đặt trên tên miền API và không đọc được bằng script: token truy cập, token làm mới, token định danh, và một cookie tạm trong lúc đăng nhập (10 phút). Trang web không ghi gì vào localStorage hay cookie. Khi bạn bấm \"Cancel\" ở hộp báo phiên bản mới của thông báo này, của thông báo VTK IAM hay của ứng dụng, trang ghi phiên bản đã để sau vào sessionStorage của thẻ đang mở để không hỏi lại trong thẻ đó; dữ liệu này không được gửi đi đâu và mất khi bạn đóng thẻ hoặc đăng xuất. Không có cookie quảng cáo hay đo lường.",
       ],
     },
   ],
@@ -146,7 +146,7 @@ const vietnameseText: IPrivacyNoticeText = {
   sharedPartsLinkLabel: "Đọc thông báo xử lý dữ liệu cá nhân của VTK IAM",
   changesHeading: "8. Thay đổi thông báo",
   changesText:
-    "Khi nội dung thông báo này thay đổi, số phiên bản ở đầu trang đổi theo, và VTK IAM hỏi bạn đồng ý lại ở lần đăng nhập kế tiếp vào Task Manager.",
+    "Khi nội dung thông báo này thay đổi, số phiên bản ở đầu trang đổi theo, và Task Manager hỏi bạn đồng ý phiên bản mới bằng một hộp thông báo, không cần đăng nhập lại; câu trả lời được ghi ở VTK IAM.",
   otherLanguageLabel: "English",
   homeLinkLabel: "Về trang chủ",
 };
@@ -219,7 +219,7 @@ const englishText: IPrivacyNoticeText = {
       heading: "4. Who sees and receives the data",
       items: [
         "The administrators of Task Manager (people with the administrator role at VTK IAM): they see the name and email of every user and every project and task, and create, change and delete projects and tasks. A normal user sees only their own account, the tasks assigned to them and the projects those tasks belong to.",
-        "VTK IAM: signs you in and gives the application your account id, email, name and role. The application sends no task or project data to VTK IAM.",
+        "VTK IAM: signs you in and gives the application your account id, email, name and role. The application sends no task or project data to VTK IAM. Each time you open the application or return to its tab, it also sends your sign-in token to VTK IAM to ask which notice versions you have agreed to; when you press \"Got it\", VTK IAM records that consent.",
         "Cloudflare, Inc. (United States): every request to the application passes through Cloudflare for protection against attacks, so Cloudflare sees your IP address, your browser and the content of your requests. The encrypted backups of the database are stored on Cloudflare R2, at a location Cloudflare chooses.",
         "The hosting provider of the rented server in Vietnam: the application and its database run on the same server as VTK IAM.",
       ],
@@ -244,7 +244,7 @@ const englishText: IPrivacyNoticeText = {
       id: "privacy-cookies",
       heading: "6. Cookies",
       paragraphs: [
-        "The application uses only the cookies the sign-in needs, set on the API domain and not readable by scripts: the access token, the refresh token, the ID token, and a temporary cookie during sign-in (10 minutes). The web page writes nothing to localStorage, sessionStorage or cookies, and there are no advertising or measurement cookies.",
+        "The application uses only the cookies the sign-in needs, set on the API domain and not readable by scripts: the access token, the refresh token, the ID token, and a temporary cookie during sign-in (10 minutes). The web page writes nothing to localStorage or cookies. When you press \"Cancel\" on a dialog about a new version of this notice, of the VTK IAM notice or of the application, the page writes the version you put off to the sessionStorage of that tab, so the tab does not ask again; it is not sent anywhere and is gone when you close the tab or sign out. There are no advertising or measurement cookies.",
       ],
     },
   ],
@@ -254,7 +254,7 @@ const englishText: IPrivacyNoticeText = {
   sharedPartsLinkLabel: "Read the personal data notice of VTK IAM",
   changesHeading: "8. Changes to this notice",
   changesText:
-    "When this notice changes, the version at the top of the page changes with it, and VTK IAM asks you to accept it again at your next sign-in to Task Manager.",
+    "When this notice changes, the version at the top of the page changes with it, and Task Manager asks you in a dialog to agree to the new version, without signing in again; VTK IAM records your answer.",
   otherLanguageLabel: "Tiếng Việt",
   homeLinkLabel: "Back to the start page",
 };
