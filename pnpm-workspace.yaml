@@ -4,3 +4,7 @@ allowBuilds:
   # prebuilt binary comes from its platform optional dependency.
   '@parcel/watcher': false
   esbuild: true
+# minimatch 10 has no patched release (GHSA-c859-jr93-m5j4); remove this once
+# typescript-eslint requires a patched one itself.
+overrides:
+  minimatch@10: ^11.0.8
