@@ -8,6 +8,7 @@ import {
 import { browserNavigation } from "./browserNavigation";
 import { createIamAuthenticationProvider } from "./iamAuthenticationProvider";
 import { forgetPutOffAnswers } from "./putOffAnswers";
+import { signInPagePathFor } from "./signInAttemptMarker";
 
 /**
  * The authentication module. VTK IAM signs people in, through the backend;
@@ -99,6 +100,24 @@ export const authentication = {
   /** Full-page navigation to the backend sign-in, back to returnToPath. */
   signIn: (returnToPath: string = browserNavigation.currentFrontendPath()) => {
     activeProvider?.signIn(returnToPath);
+  },
+
+  /**
+   * The sign-in page of this frontend with its button, back to the current
+   * page afterwards. Used when the session turned out to be over, instead of
+   * starting the IAM sign-in by itself: the IAM session may still be alive
+   * after "only this application" was chosen at the sign-out (D105 (b) of
+   * VTK IAM).
+   */
+  showSignInPage: () => {
+    // Already shown: a second navigation would lose the return path.
+    if (authenticationState.currentUser === null) {
+      return;
+    }
+    updateAuthenticationState({ currentUser: null });
+    browserNavigation.goToFrontendPath(
+      signInPagePathFor(browserNavigation.currentFrontendPath())
+    );
   },
 
   signOut: async () => {

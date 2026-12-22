@@ -2,13 +2,17 @@ import { Button } from "primereact/button";
 import { Message } from "primereact/message";
 import { classNames } from "primereact/utils";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { hasSignInAttemptMarker } from "../../auth/signInAttemptMarker";
+import {
+  hasSignInAttemptMarker,
+  readReturnToPath,
+} from "../../auth/signInAttemptMarker";
 import { useAuthentication } from "../../hooks/use-authentication";
 import { privacyNoticePath } from "../privacy/privacyNoticeLocation";
 
 /**
  * The login route in iam mode: no form and no password here, the sign-in
- * itself happens at VTK IAM.
+ * itself happens at VTK IAM. The button brings the person back to the page
+ * named in "returnTo" (D105 (b) of VTK IAM).
  */
 const IamSignIn = () => {
   const { isSignedIn, signIn } = useAuthentication();
@@ -54,7 +58,7 @@ const IamSignIn = () => {
               label="Sign in with VTK IAM"
               icon="pi pi-sign-in"
               className="w-full md:w-30rem p-3 text-xl border-round-3xl"
-              onClick={() => signIn("/")}
+              onClick={() => signIn(readReturnToPath(location.search))}
             />
 
             {/* The signed-out pages have no footer, so the notice of this

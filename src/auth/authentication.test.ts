@@ -260,9 +260,14 @@ describe("sign-in through VTK IAM", () => {
     expect(goToExternalUrl).not.toHaveBeenCalled();
   });
 
-  it("goes to the backend sign-in once when the refresh answers 401", async () => {
-    const { authentication, requestsTo, releaseRefresh, goToExternalUrl } =
-      await loadSignedInIamAuthentication({ refreshStatus: 401 });
+  it("shows the sign-in page once, and starts no sign-in, when the refresh answers 401", async () => {
+    const {
+      authentication,
+      requestsTo,
+      releaseRefresh,
+      goToExternalUrl,
+      goToFrontendPath,
+    } = await loadSignedInIamAuthentication({ refreshStatus: 401 });
     releaseRefresh();
 
     const firstRequest = authentication.apiClient.get(`${apiBaseUrl}/task`);
@@ -270,14 +275,33 @@ describe("sign-in through VTK IAM", () => {
 
     expect(await isStillPending(firstRequest)).toBe(true);
     expect(await isStillPending(secondRequest)).toBe(true);
-    expect(goToExternalUrl).toHaveBeenCalledTimes(1);
-    expect(goToExternalUrl).toHaveBeenCalledWith(
-      `${apiBaseUrl}/auth/login?returnTo=${encodeURIComponent(
-        "/tasks?view=board&signInAttempt=1"
-      )}`
-    );
+    // The IAM session may still be alive, so only the person may start a sign-in (D105 (b) of VTK IAM).
+    expect(goToExternalUrl).not.toHaveBeenCalled();
+    expect(goToFrontendPath.mock.calls).toEqual([
+      [
+        `/auth/login?${new URLSearchParams({
+          returnTo: "/tasks?view=board",
+        }).toString()}`,
+      ],
+    ]);
+    expect(authentication.getCurrentUser()).toBeNull();
     expect(requestsTo("POST", "/auth/refresh")).toHaveLength(1);
     expect(requestsTo("GET", "/task")).toHaveLength(1);
+  });
+
+  it("keeps no return path when the session ends on one of the sign-in pages", async () => {
+    const { authentication, releaseRefresh, goToFrontendPath } =
+      await loadSignedInIamAuthentication({ refreshStatus: 401 });
+    const { browserNavigation } = await import("./browserNavigation");
+    vi.spyOn(browserNavigation, "currentFrontendPath").mockReturnValue(
+      "/auth/access?reason=x"
+    );
+    releaseRefresh();
+
+    const request = authentication.apiClient.get(`${apiBaseUrl}/task`);
+
+    expect(await isStillPending(request)).toBe(true);
+    expect(goToFrontendPath.mock.calls).toEqual([["/auth/login"]]);
   });
 
   it("shows an error and does not loop when the refresh answers 503", async () => {

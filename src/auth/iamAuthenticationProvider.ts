@@ -13,6 +13,7 @@ import {
   addSignInAttemptMarker,
   removeSignInAttemptMarker,
   signInPagePath,
+  signInPagePathFor,
 } from "./signInAttemptMarker";
 
 declare module "axios" {
@@ -101,7 +102,7 @@ export const createIamAuthenticationProvider = ({
 }: IAuthenticationProviderContext): IAuthenticationProvider => {
   let sessionRefreshInFlight: Promise<SessionRefreshOutcome> | null = null;
   let lastSessionRefreshOutcome: SessionRefreshOutcome | null = null;
-  let signInNavigationStarted = false;
+  let signInPageNavigationStarted = false;
 
   const signIn = (returnToPath: string) => {
     browserNavigation.goToExternalUrl(
@@ -238,12 +239,23 @@ export const createIamAuthenticationProvider = ({
         sessionRefreshOutcome === "signedOut" &&
         !originalRequest.skipSignInRedirectWhenSessionEnded
       ) {
-        if (!signInNavigationStarted) {
-          signInNavigationStarted = true;
-          signIn(browserNavigation.currentFrontendPath());
+        // A missing user means that the sign-in page is already on its way:
+        // navigating again would lose the return path.
+        if (!signInPageNavigationStarted && getCurrentUser() !== null) {
+          signInPageNavigationStarted = true;
+          // The sign-in page with its button, not the IAM sign-in: the IAM
+          // session may still be alive after "only this application" was
+          // chosen at the sign-out (here or in another tab), and would sign
+          // the person in again without a question (D105 (b) of VTK IAM).
+          setCurrentUser(null);
+          browserNavigation.goToFrontendPath(
+            signInPagePathFor(
+              toReturnToPath(browserNavigation.currentFrontendPath())
+            )
+          );
         }
-        // The page is leaving for the sign-in: keep the caller waiting
-        // instead of letting it show an error.
+        // The page is giving way to the sign-in page: keep the caller
+        // waiting instead of letting it show an error.
         return new Promise(() => {});
       }
 

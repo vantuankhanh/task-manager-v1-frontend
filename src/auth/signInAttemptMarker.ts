@@ -37,4 +37,19 @@ export const removeSignInAttemptMarker = (frontendPath: string) => {
 
 export const signInPagePath = "/auth/login";
 
-export const signInPagePathAfterFailedAttempt = addSignInAttemptMarker(signInPagePath);
+/**
+ * The sign-in page keeps the path the person was on in "returnTo", so its
+ * button brings them back there (D105 (b) of VTK IAM). The start page needs
+ * no parameter. The path is checked again when the sign-in starts.
+ */
+const returnToParameterName = "returnTo";
+
+export const signInPagePathFor = (returnToPath: string) =>
+  returnToPath === "/"
+    ? signInPagePath
+    : `${signInPagePath}?${new URLSearchParams({
+        [returnToParameterName]: returnToPath,
+      }).toString()}`;
+
+export const readReturnToPath = (search: string) =>
+  new URLSearchParams(search).get(returnToParameterName) ?? "/";

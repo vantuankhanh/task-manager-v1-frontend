@@ -163,10 +163,11 @@ const UpdateNotices = () => {
       markAccepted(kind, version);
     } catch (error) {
       const response = axios.isAxiosError(error) ? error.response : undefined;
-      // The person pressed a button, so leaving for the sign-in is expected.
+      // The session is over: the sign-in page with its button, never the
+      // IAM sign-in by itself (D105 (b) of VTK IAM).
       if (response?.status === 401) {
         forgetPutOffAnswers();
-        authentication.signIn();
+        authentication.showSignInPage();
         return;
       }
       setFailure({

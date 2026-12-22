@@ -112,6 +112,10 @@ const openPage = async (pathname = "/tasks") => {
   const reloadPage = vi
     .spyOn(browserNavigation, "reloadPage")
     .mockImplementation(() => {});
+  const goToFrontendPath = vi
+    .spyOn(browserNavigation, "goToFrontendPath")
+    .mockImplementation(() => {});
+  vi.spyOn(browserNavigation, "currentFrontendPath").mockReturnValue(pathname);
 
   const { installChunkLoadFailureWatch } = await import("../chunkLoadFailure");
   installChunkLoadFailureWatch();
@@ -134,7 +138,13 @@ const openPage = async (pathname = "/tasks") => {
   });
   await advance();
 
-  return { authentication, goToExternalUrl, reloadPage, runningBuild };
+  return {
+    authentication,
+    goToExternalUrl,
+    goToFrontendPath,
+    reloadPage,
+    runningBuild,
+  };
 };
 
 const closePage = () => {
@@ -416,17 +426,20 @@ describe("Got it on a notice", () => {
     expect(button("Got it").disabled).toBe(false);
   });
 
-  it("starts the sign-in when the answer is 401", async () => {
-    const { goToExternalUrl } = await openPage();
+  it("shows the sign-in page, not the IAM sign-in, when the answer is 401", async () => {
+    const { authentication, goToExternalUrl, goToFrontendPath } =
+      await openPage();
     await advance(700);
     server.acceptanceAnswer = { status: 401 };
 
     await press("Got it");
 
-    expect(goToExternalUrl).toHaveBeenCalledTimes(1);
-    expect(goToExternalUrl.mock.calls[0][0]).toContain(
-      `${apiBaseUrl}/auth/login?returnTo=`
+    expect(goToExternalUrl).not.toHaveBeenCalled();
+    expect(goToFrontendPath).toHaveBeenCalledTimes(1);
+    expect(goToFrontendPath).toHaveBeenCalledWith(
+      `/auth/login?${new URLSearchParams({ returnTo: "/tasks" }).toString()}`
     );
+    expect(authentication.getCurrentUser()).toBeNull();
   });
 });
 
